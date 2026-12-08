@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yalla Matcha Catering Request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE cute and fancy, like ordering at the cart itself
+   IDEA a booking flow in four steps with a café order slip that fills in as you go
+   PICTURE drawn iced drinks for every menu item, and the order slip beside the steps
+   COLOUR blush #fff2f8, matcha #24543e, pink #ffdef1/#f4b6d2, gold #fdcd82; one fixed light palette
+   TYPE Playfair Display titles with italic accents, Lato text
+   LAYOUT laptop: scalloped logo band, step card + sticky slip; phone: steps, slip on the last step */
+:root{color-scheme:light;--display:"Playfair Display",Georgia,serif;--text:Lato,system-ui,sans-serif;--accent:"Playfair Display",Georgia,serif;--accent-style:italic;--bg:#fff2f8;--card:#fff;--field:#fffafd;--ink:#1f2b25;--soft:#6b5a63;--line:#f4cfe1;--green:#24543e;--pink:#ffdef1;--pink2:#f4b6d2;--pinkInk:#c2407f;--gold:#fdcd82;--req:#ffe6b8;--reqInk:#7a5200;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+fieldset{border:0;padding:0;margin:0}
+.top{position:relative;background:var(--green);padding:22px 16px 84px;text-align:center}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:radial-gradient(circle at 50% 0,var(--green) 0 15px,transparent 16px) 0 0/32px 22px repeat-x,var(--bg)}
+.top img{display:block;width:min(520px,100%);height:auto;margin:0 auto}
+.top p{margin:4px 0 0;color:var(--pink);font-family:var(--accent);font-style:var(--accent-style);font-size:clamp(22px,3vw,28px)}
+.wrap{max-width:1140px;margin:-46px auto 0;padding:0 max(16px,4vw) 64px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start;position:relative}
+.card{background:var(--card);border:2px solid var(--line);border-radius:28px}
+.main{padding:clamp(20px,3vw,36px) clamp(18px,3vw,36px) 0}
+h1,h2{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0;color:var(--green)}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.12;text-wrap:balance}
+h2{font-size:24px;margin:28px 0 10px}
+.lead{color:var(--soft);margin:8px 0 0;max-width:60ch}
+.prog{margin:0 0 28px}
+.pt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--soft);margin-bottom:10px}
+.pt b{color:var(--green);font-weight:700}
+.pt i{font-family:var(--accent);font-size:16px;color:var(--pinkInk)}
+.steps{display:flex;gap:5px;margin:0;padding:0;list-style:none}
+.steps li{flex:1}
+.steps button{display:block;width:100%;height:8px;padding:0;border:0;border-radius:999px;background:var(--line)}
+.steps button:disabled{cursor:default}
+.steps .past button{background:var(--pink2)}
+.steps .past button:hover{background:var(--pinkInk)}
+.steps .on button{background:var(--green)}
+.pane{min-height:400px}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.svc label{position:relative}
+.svc input,.agree input{position:absolute;opacity:0;pointer-events:none}
+.svc span{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;align-items:center;height:100%;padding:16px;border:1.5px solid var(--line);border-radius:20px;background:var(--field);cursor:pointer}
+.svc span:hover{border-color:var(--pink2)}
+.svc svg{grid-row:span 2;width:56px;height:56px}
+.svc b{font-size:17px;font-weight:700;color:var(--green)}
+.svc small{color:var(--soft);font-size:14px;line-height:1.4}
+.svc input:checked+span{border-color:var(--green);background:var(--pink);box-shadow:inset 0 0 0 1px var(--green)}
+.svc input:focus-visible+span,.agree input:focus-visible+span::before{outline:3px solid var(--pink2);outline-offset:2px}
+.pic{display:block;width:100%;aspect-ratio:1;max-width:120px;margin:0 auto 2px;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.pic img{display:block;width:100%;height:100%;object-fit:contain}
+.soon{margin-top:12px;font-size:14px;color:var(--soft)}
+.agree{position:relative;display:block}
+.agree span{display:block;position:relative;padding:14px 16px 14px 52px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);cursor:pointer;font-size:15px}
+.agree span::before{content:"";position:absolute;left:16px;top:15px;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--pink2);background:#fff}
+.agree input:checked+span{border-color:var(--green)}
+.agree input:checked+span::before{background:var(--green);border-color:var(--green)}
+.agree input:checked+span::after{content:"";position:absolute;left:24px;top:19px;width:6px;height:11px;border:solid var(--pink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.bad .agree span{border-color:var(--err)}
+.deposit{margin:14px 6px 0;padding:14px 16px;border-radius:18px;background:#fff;border:1.5px dashed var(--pink2);font-size:14px}
+.deposit b{color:var(--green)}
+.pane>.lead{margin-bottom:22px}
+label.f,.lg{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.req::after{content:"\00a0*";color:var(--pinkInk)}
+.opt{font-weight:400;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.full{grid-column:1/-1}
+input[type=text],input[type=email],input[type=tel],input[type=time],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;min-height:48px}
+textarea{min-height:104px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,.chip input:focus-visible+span,.drink input:focus-visible+span{outline:3px solid var(--pink2);outline-offset:2px;border-color:var(--green)}
+.hint{font-size:13px;color:var(--soft);margin-top:6px}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff7e8;border:1.5px dashed var(--gold);font-size:15px}
+.note svg{flex:none;margin-top:2px}
+.msg{display:none;color:var(--err);font-size:13px;margin-top:6px}
+.bad .msg{display:block}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input,.drink input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);cursor:pointer}
+.chip span:hover{border-color:var(--pink2)}
+.chip input:checked+span{background:var(--green);border-color:var(--green);color:var(--pink)}
+.q{padding:14px 0;border-bottom:1.5px dotted var(--line)}
+#setup .q:last-child{border-bottom:0}
+.cal{border:1.5px solid var(--line);border-radius:22px;padding:14px;background:var(--field)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cal-h strong{font-family:var(--accent);font-style:var(--accent-style);font-weight:400;font-size:28px;color:var(--green);white-space:nowrap}
+.nav{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--green);font-size:20px;line-height:1}
+.nav:disabled{opacity:.35;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dow{font-size:13px;color:var(--soft);padding-bottom:2px}
+.d{height:46px;border:0;border-radius:14px;background:transparent;font-size:15px;padding:0}
+.d:hover:not(:disabled){background:var(--pink)}
+.d:disabled{color:#cbbfc5;cursor:default}
+.d.r{background:var(--req);color:var(--reqInk);font-weight:600}
+.d.c,.d.c:disabled{background:var(--green);color:#fff;font-weight:600}
+.d.sel{background:var(--pinkInk);color:#fff;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--soft)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+.picked{margin-top:10px;font-weight:600;color:var(--green)}
+.pkg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:18px;background:var(--pink);margin:18px 0 16px;font-size:15px}
+.pkg b{color:var(--green)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.drink>span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;height:100%;min-height:96px;padding:18px 40px 18px 16px;border:1.5px solid var(--line);border-radius:22px;background:var(--field);cursor:pointer}
+.drink>span:hover{border-color:var(--pink2)}
+.drink b{font-weight:600;font-size:15px;line-height:1.25}
+.drink small{color:var(--soft);font-size:13px}
+.drink em{position:absolute;z-index:1;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--pink2);background:#fff;font-style:normal;font-size:14px;line-height:23px;color:transparent}
+.drink input:checked+span{border-color:var(--green);background:var(--pink);box-shadow:inset 0 0 0 1px var(--green)}
+.drink input:checked+span em{background:var(--green);border-color:var(--green);color:#fff}
+.tag{flex:none;display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#fff;color:var(--green);border:1px solid var(--pink2)}
+.tag.add{background:var(--gold);border-color:var(--gold);color:#5a3b00}
+.step{display:flex;align-items:center;gap:8px}
+.step input{text-align:center;max-width:120px}
+.step button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:22px;color:var(--green)}
+.addr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;padding:14px 0 18px;background:var(--card);border-top:1.5px dotted var(--line)}
+.bar small{color:var(--soft);font-size:13px;text-align:center}
+.btn{min-height:50px;padding:0 28px;border:0;border-radius:999px;background:var(--green);color:var(--pink);font-weight:700;font-size:16px;white-space:nowrap}
+.btn:hover{background:#1b4231}
+.ghost{min-height:50px;padding:0 20px;border:1.5px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+.ghost:disabled{visibility:hidden}
+.side{position:sticky;top:18px}
+.slip{position:relative;background:#fff;padding:30px 24px 32px;--zz:radial-gradient(circle at 8px 0,transparent 7px,#000 7.5px) 0 0/16px 51% repeat-x,radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) 0 100%/16px 51% repeat-x;-webkit-mask:var(--zz);mask:var(--zz)}
+.slip h3{margin:0;text-align:center;font-family:var(--accent);font-style:var(--accent-style);font-weight:400;font-size:34px;color:var(--green);line-height:1.1}
+.slip .sub{text-align:center;font-size:13px;color:var(--soft);margin:2px 0 14px;padding-bottom:12px;border-bottom:2px dashed var(--line)}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:7px 0;font-size:14px;border-bottom:1px dotted var(--line)}
+.row dt{color:var(--soft)}
+.row dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.row dd.empty{color:#cbbfc5;font-weight:400}
+.slip ul{margin:0;padding:0;list-style:none}
+.slip li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:1px 0}
+.tot{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);font-size:14px;color:var(--soft);text-align:center}
+.next{margin:16px 6px 0;font-size:14px;color:var(--soft)}
+.next b{color:var(--green)}
+.next ol{margin:6px 0 0;padding-left:20px}
+.next li::marker{color:var(--pinkInk);font-weight:700}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn:disabled{opacity:.6;cursor:wait}
+.sample{font-size:13px;color:var(--soft);margin:10px 0 0}
+.done{text-align:center;padding:clamp(28px,5vw,56px) clamp(20px,4vw,40px)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 8px;text-align:left}
+.flow div{padding:14px;border-radius:18px;background:var(--pink);font-size:15px}
+.flow b{display:block;font-family:var(--accent);font-style:var(--accent-style);font-weight:400;font-size:26px;color:var(--green);line-height:1.1}
+.foot{background:var(--green);color:var(--pink);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 32px;padding:28px 16px;font-size:15px;text-align:center}
+.foot a{color:#fff;font-weight:600;text-underline-offset:3px}
+.slipBtn{display:none;align-items:center;gap:8px;min-height:50px;padding:0 16px;border:1.5px solid var(--pink2);border-radius:999px;background:var(--pink);color:var(--green);font-weight:700;white-space:nowrap}
+.slipBtn svg{flex:none}
+.slipBtn span{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--green);color:var(--pink);font-size:13px;line-height:22px;text-align:center}
+.slipBtn span:empty{display:none}
+.sheetHead{display:none}
+#scrim{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}.wrap:not(.last) .side{display:none}
+.slipBtn{display:inline-flex}
+.wrap .side.open{display:block;position:fixed;top:auto;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;z-index:20;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(31,43,37,.25)}
+.side.open .sheetHead{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 12px}
+.side.open .sheetHead::before{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--pink2)}
+.sheetHead b{font-family:var(--display);font-size:22px;color:var(--green)}
+.sheetHead button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--green);font-size:24px;line-height:1}
+#scrim.on{display:block;position:fixed;inset:0;z-index:19;background:rgba(31,43,37,.45)}
+body.sheet{overflow:hidden}}
+@media(max-width:600px){.grid,.addr,.flow,.svc{grid-template-columns:minmax(0,1fr)}.steps button{font-size:12px}.steps span{font-size:17px}.d{height:40px}.btn{padding:0 22px}.bar small{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><img src="logo-banner.png" alt="Yalla Matcha" width="1077" height="269"><p>Catering request</p></header>
+
+<main class="wrap" id="wrap">
+<section>
+<form class="card main" id="form" novalidate>
+  <div class="prog"><div class="pt"><span><b id="stepNum"></b> · <span id="stepName"></span></span><i>Takes about 3 minutes</i></div><ol class="steps" id="steps"></ol></div>
+
+  <fieldset class="pane" data-step="0">
+    <h1>What are we celebrating?</h1>
+    <p class="lead">Weddings, showers, pop-ups, corporate events and everything in between. We bring the matcha bar to you.</p>
+    <div class="fld" data-f="type"><div class="chips" id="types"></div><div class="msg">Please choose an event type.</div></div>
+    <div class="fld" data-f="other" id="otherBox" hidden style="margin-top:18px;max-width:460px"><label class="f req" for="other">What kind of event?</label><input type="text" id="other" data-k="other" placeholder="e.g. Eid party, gender reveal, grand opening"><div class="msg">Please tell us what kind of event.</div></div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="1" hidden>
+    <h1>When is your event?</h1>
+    <p class="lead" id="calNote">Please book at least 7 days ahead.</p>
+    <div class="fld" data-f="date">
+      <div class="cal">
+        <div class="cal-h"><button class="nav" type="button" id="prev" aria-label="Previous month">‹</button><strong id="mon"></strong><button class="nav" type="button" id="next" aria-label="Next month">›</button></div>
+        <div class="days" id="days"></div>
+        <div class="key"><span><i style="background:var(--green)"></i>Booked</span><span><i style="background:var(--req)"></i>Requested, still open</span><span><i style="background:var(--pinkInk)"></i>Your pick</span></div>
+      </div>
+      <div class="picked" id="picked"></div>
+      <div class="msg">Please pick a date.</div>
+    </div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="2" hidden>
+    <h1>How would you like it served?</h1>
+    <p class="lead">This sets your drink menu on the next steps.</p>
+    <div class="fld" data-f="service"><div class="svc" id="services"></div><div class="msg">Please choose one.</div></div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="3" hidden>
+    <h1 id="timeTitle">What time is service?</h1>
+    <p class="lead" id="timeLead">The hours you'd like drinks served to your guests.</p>
+    <div class="grid">
+      <div class="fld" data-f="start"><label class="f req" for="start" id="lblStart">Service starts</label><input type="time" id="start" data-k="start"><div class="msg">Please choose a start time.</div></div>
+      <div class="fld" data-f="end"><label class="f req" for="end" id="lblEnd">Service ends</label><input type="time" id="end" data-k="end"><div class="msg">Please choose an end time after the start.</div></div>
+    </div>
+    <div class="note"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#b07a10" stroke-width="1.6"/><path d="M10 5v5l3 2" fill="none" stroke="#b07a10" stroke-width="1.6" stroke-linecap="round"/></svg><span id="timeNote">We arrive <b>30 to 60 minutes before service starts</b> to set up, so you don't need to plan for that.</span></div>
+    <div id="earlyWrap">
+    <div class="q fld" data-f="early" style="margin-top:8px;border:0"><span class="lg req">Do you need the cart set up earlier than that?</span><div class="chips" id="early"></div><div class="msg">Please choose one.</div></div>
+    <div class="fld" data-f="ready" id="readyBox" hidden><label class="f req" for="ready">Cart ready by</label><input type="time" id="ready" data-k="ready" style="max-width:240px"><div class="hint">Early setup may add a fee. We'll include it in your quote.</div><div class="msg">Please choose a time before service starts.</div></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="4" hidden>
+    <h1>Which drinks would you like?</h1>
+    <p class="lead" id="menuLead">Tap as many as you like.</p>
+    <div class="pkg" id="pkg"><span id="pkgText"></span><span id="pkgCount"></span></div>
+    <div class="fld" data-f="drinks"><div class="menu" id="menu"></div><div class="msg">Please choose at least one drink.</div></div>
+    <p class="soon" id="soon" hidden>Flavored bottles are coming soon.</p>
+  </fieldset>
+
+  <fieldset class="pane" data-step="5" hidden>
+    <h1>Where, and for how many?</h1>
+    <p class="lead">So we know where to bring the cart and how much matcha to make.</p>
+    <div class="fld" data-f="addr"><span class="lg req">Event address</span><div class="addr">
+      <input type="text" id="street" data-k="street" aria-label="Street address" placeholder="Street address" autocomplete="address-line1">
+      <input type="text" id="city" data-k="city" aria-label="City" placeholder="City" autocomplete="address-level2">
+      <input type="text" id="zip" data-k="zip" aria-label="ZIP code" placeholder="ZIP" inputmode="numeric" autocomplete="postal-code">
+    </div><div class="msg">Please enter the full address.</div></div>
+    <div class="fld" data-f="cups" style="margin-top:24px"><label class="lg req" for="cups" id="lblCups">Number of cups</label><div class="step"><button type="button" id="minus" aria-label="25 fewer cups">−</button><input type="number" id="cups" data-k="cups" min="1" inputmode="numeric"><button type="button" id="plus" aria-label="25 more cups">+</button></div><div class="hint" id="cupsHint">About one cup per guest is typical.</div><div class="msg" id="cupsMsg">Please enter how many cups.</div></div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="6" hidden>
+    <h1>A few setup details</h1>
+    <p class="lead">Helps us plan the cart and the team.</p>
+    <div id="setup"></div>
+    <div class="note" id="stickerBox" hidden><span>Email your sticker design to <b>yallaamatcha@gmail.com</b>, or attach it when you reply to your quote. Sending your own design avoids extra design fees.</span></div>
+  </fieldset>
+
+  <fieldset class="pane" data-step="7" hidden>
+    <h1>Last step: about you</h1>
+    <p class="lead">Your quote goes to this email. Check your order slip before you send. No payment is needed now.</p>
+    <div class="grid">
+      <div class="fld" data-f="name"><label class="f req" for="name">Full name</label><input type="text" id="name" data-k="name" autocomplete="name"><div class="msg">Please enter your name.</div></div>
+      <div class="fld" data-f="email"><label class="f req" for="email">Email</label><input type="email" id="email" data-k="email" autocomplete="email"><div class="msg">Please enter a valid email.</div></div>
+      <div class="fld" data-f="phone"><label class="f req" for="phone">Phone number</label><input type="tel" id="phone" data-k="phone" autocomplete="tel"><div class="msg">Please enter your phone number.</div></div>
+      <div class="fld"><label class="f" for="ig">Instagram <span class="opt">(optional)</span></label><input type="text" id="ig" data-k="ig" placeholder="@"></div>
+      <div class="fld full"><label class="f" for="notes">Theme, colors or anything else <span class="opt">(optional)</span></label><textarea id="notes" data-k="notes" placeholder="Colors, theme, dietary needs, parking or load-in notes"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" data-k="website" tabindex="-1" autocomplete="off"></div>
+      <div class="fld"><label class="f" for="heard">How did you find us? <span class="opt">(optional)</span></label><select id="heard" data-k="heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>Friend or family</option><option>Saw you at an event</option><option>Google</option><option>Other</option></select></div>
+    </div>
+  </fieldset>
+
+  <p class="msg" id="sendMsg" role="alert" style="margin-top:18px;font-size:15px"></p>
+  <div class="bar"><button type="button" class="ghost" id="back">Back</button><small id="barInfo"></small><button type="button" class="slipBtn" id="slipBtn" aria-controls="side" aria-expanded="false"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1h14v18l-2.3-1.6L11.3 19 9 17.4 6.7 19 4.3 17.4 2 19z" fill="#fff" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.5 6h7M5.5 9.5h7M5.5 13h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Order slip<span id="slipCount"></span></button><button type="submit" class="btn" id="go">Next</button></div>
+</form>
+
+<div class="card done" id="done" hidden>
+  <h1>Request received!</h1>
+  <p class="lead" style="margin-inline:auto">Shukran, <span id="doneName"></span>. A copy is on its way to <b id="doneEmail"></b>.</p>
+  <div class="flow"><div><b>Quote</b>We review your request and email you a quote.</div><div><b>Contract</b>Happy with it? We send a contract and booking details.</div><div><b>Booked</b>Your date is booked once the contract is signed and the 25% deposit is received.</div></div>
+  <p class="lead" style="margin-inline:auto">No payment is needed now.</p>
+  <p class="sample" id="demoNote" hidden>Preview only: nothing was sent.</p>
+  <p style="margin-top:18px"><button class="ghost" type="button" id="again">Back to the form</button></p>
+</div>
+</section>
+
+<div id="scrim"></div>
+<aside class="side" id="side" aria-label="Order slip">
+  <div class="sheetHead"><b>Your order</b><button type="button" id="slipClose" aria-label="Close order slip">×</button></div>
+  <div class="slip">
+    <h3>Order slip</h3>
+    <p class="sub">Yalla Matcha catering</p>
+    <dl id="slip" style="margin:0"></dl>
+    <div class="tot" id="tot"></div>
+  </div>
+  <div class="next"><b>What happens next</b><ol><li>We email you a quote.</li><li>If you'd like to move forward, we send a contract and booking details.</li><li>Your date is booked once the contract is signed and the 25% deposit is received.</li></ol><p style="margin:8px 0 0">No payment is needed to send a request.</p></div>
+</aside>
+</main>
+<footer class="foot"><span>Questions? Email <a href="mailto:yallaamatcha@gmail.com">yallaamatcha@gmail.com</a></span><span>Follow along <a href="https://instagram.com/yallaamatcha">@yallaamatcha</a></span></footer>
+
+<script>
+{
+// After deploying the Google Apps Script, paste its web app URL here (ends in /exec).
+// Left empty, the form runs as a preview: sample calendar dates and nothing is sent.
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzwHhG_zlxsPlm6UCgxvhOm6U2-wMrx0orAI-PR6KsRw9-nvKOHDUgTpfSWPShWhWLO/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=new Date();today.setHours(0,0,0,0);
+const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return ymd(d)};
+const MIN_LEAD=7,minDate=plus(MIN_LEAD);
+let STATUS={};
+if(!SCRIPT_URL){[9,16,24,37,44].forEach(n=>STATUS[plus(n)]="c");[8,14,23,30,51].forEach(n=>STATUS[plus(n)]="r");$("calNote").textContent="Please book at least 7 days ahead. (Sample dates for this preview.)"}
+const TYPES=["Wedding","Engagement","Bridal shower","Baby shower","Birthday","Corporate","Pop-up / market","School event","Other"];
+const M="#86b04f",MILK="#f6efe4",ESP="#6e4329";
+// [name, "c" classic / "s" specialty / "b" bottle, layers bottom to top, whipped-top topping color, menu, photo file]
+// Menus: m = matcha cart, k = coffee cart, b = bottled. Photo: a file name in drinks/ next to this page, or "" to show the drawing.
+const DRINKS=[
+ ["Classic Matcha","c",[[MILK,3],[M,2]],"","m",""],
+ ["Double Matcha","s",[[MILK,2],[M,2],["#5f8f35",2]],"","m",""],
+ ["Strawberry Matcha","s",[["#e65b78",2],[MILK,2],[M,2]],"","m",""],
+ ["Banana Pudding Matcha","s",[["#f2d27a",2],[MILK,2],[M,2]],"#d6a35c","m",""],
+ ["Salted Maple Matcha","s",[["#c98a3a",2],[MILK,2],[M,2]],"#c98a3a","m",""],
+ ["Cookie Butter Matcha","s",[["#b9783f",2],[MILK,2],[M,2]],"#a8662f","m",""],
+ ["Latte","c",[[MILK,3],[ESP,2]],"","k",""],
+ ["Banana Pudding Latte","s",[["#f2d27a",2],[MILK,2],[ESP,2]],"#d6a35c","k",""],
+ ["Salted Maple Latte","s",[["#c98a3a",2],[MILK,2],[ESP,2]],"#c98a3a","k",""],
+ ["Cookie Butter Latte","s",[["#b9783f",2],[MILK,2],[ESP,2]],"#a8662f","k",""],
+ ["Bottled Matcha Latte","b",[[MILK,3],[M,2]],"","b",""],
+ ["Bottled Coffee Latte","b",[[MILK,3],[ESP,2]],"","b",""]];
+const SERVICES=[["Matcha cart","Our team serves handcrafted matcha drinks.","m"],["Coffee cart","Our team serves handcrafted lattes.","k"],["Matcha + coffee cart","The full menu, matcha and coffee.","mk"],["Bottled grab & go","Ready-to-drink bottles. We set up and tear down, with no staff during the event.","b"]];
+const svcMenus=()=>(SERVICES.find(x=>x[0]===S.service)||["","",""])[2];
+const bottled=()=>S.service==="Bottled grab & go";
+const SETUP=[["power","Is there an electrical outlet near the setup area?",["Yes","No","Not sure"]],["where","Is the event indoors or outdoors?",["Indoors","Outdoors"]],["staff","Would you prefer a female-only staff?",["Yes, if possible","No preference"],"We can't always guarantee this. We'll confirm in your confirmation email."],["stickers","Custom stickers on the cups?",["Yes","No"]]];
+const STEPS=["Event","Date","Service","Time","Drinks","Location","Setup","Your details"];const LAST=STEPS.length-1;
+const S={drinks:[]};let step=0,maxStep=0;
+
+const icon=b=>b?`<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="20" y="4" width="16" height="8" rx="2" fill="#24543e"/><path d="M22 12 L22 18 Q12 23 12 32 L12 48 Q12 52 16 52 L40 52 Q44 52 44 48 L44 32 Q44 23 34 18 L34 12 Z" fill="#fff" stroke="#f4b6d2" stroke-width="2"/><rect x="12" y="32" width="32" height="12" fill="#ffdef1"/><path d="M23 38 q5 -6 10 0 q-5 6 -10 0z" fill="#24543e"/></svg>`
+ :`<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="20" width="40" height="22" rx="4" fill="#24543e"/><path d="M6 20 Q6 10 16 10 L40 10 Q50 10 50 20 Z" fill="#ffdef1" stroke="#f4b6d2" stroke-width="2"/><path d="M6 20 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0 q4 5 8 0" fill="#ffdef1" stroke="#f4b6d2" stroke-width="2"/><rect x="16" y="26" width="24" height="8" rx="2" fill="#ffdef1"/><circle cx="17" cy="46" r="5" fill="#fff" stroke="#24543e" stroke-width="3"/><circle cx="39" cy="46" r="5" fill="#fff" stroke="#24543e" stroke-width="3"/></svg>`;
+const chips=(name,opts)=>opts.map(o=>`<label class="chip"><input type="radio" name="${name}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("");
+$("steps").innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-go="${i}" aria-label="Step ${i+1}: ${s}"></button></li>`).join("");
+$("types").innerHTML=chips("type",TYPES);
+$("early").innerHTML=chips("early",["No, that works","Yes, earlier"]);
+$("services").innerHTML=SERVICES.map(([n,d,m])=>`<label><input type="radio" name="service" value="${esc(n)}"><span>${icon(m==="b")}<b>${esc(n)}</b><small>${esc(d)}</small></span></label>`).join("");
+const renderMenu=()=>{const menus=svcMenus(),list=DRINKS.map((d,i)=>[d,i]).filter(([d])=>menus.includes(d[4]));
+  S.drinks=S.drinks.filter(i=>menus.includes(DRINKS[i][4]));
+  $("menu").innerHTML=list.map(([d,i])=>`<label class="drink"><input type="checkbox" name="drink" value="${i}" ${S.drinks.includes(i)?"checked":""}><span><em>✓</em>${d[5]?`<span class="pic"><img src="drinks/${d[5]}" alt=""></span>`:""}<b>${esc(d[0])}</b><small>${d[1]==="c"?"Classic":d[1]==="s"?"Specialty":"Bottled, no syrups"}</small></span></label>`).join("");
+  $("menu").querySelectorAll(".pic img").forEach(img=>img.addEventListener("error",()=>img.parentNode.remove()));
+  $("pkg").hidden=$("soon").hidden=!menus;if(bottled())$("pkg").hidden=true;else $("soon").hidden=true;
+  $("menuLead").textContent=bottled()?"Ready-to-drink bottles. Tap as many as you like.":menus==="k"?"Handcrafted lattes. Tap as many as you like.":"Handcrafted with ceremonial-grade matcha. Tap as many as you like.";};
+const applyService=()=>{const b=bottled(),m=svcMenus();renderMenu();
+  $("pkgText").innerHTML=m==="mk"?"Package: <b>Classic Matcha + Latte + 1 specialty flavor</b>. A flavor counts once, so Salted Maple Matcha + Salted Maple Latte is 1 flavor. Extra flavors are add-ons.":`Basic package: <b>${m==="k"?"Latte":"Classic Matcha"} + 1 specialty flavor</b>. Extra flavors are add-ons.`;
+  $("timeTitle").textContent=b?"What time is your event?":"What time is service?";
+  $("timeLead").textContent=b?"The hours guests will be grabbing drinks.":"The hours you'd like drinks served to your guests.";
+  $("lblStart").textContent=b?"Event starts":"Service starts";$("lblEnd").textContent=b?"Event ends":"Service ends";
+  $("timeNote").innerHTML=b?"We drop off and set up <b>before your event starts</b>, then come back to tear down after it ends.":"We arrive <b>30 to 60 minutes before service starts</b> to set up, so you don't need to plan for that.";
+  $("earlyWrap").hidden=b;$("lblCups").textContent=b?"Number of bottles":"Number of cups";$("cupsHint").textContent=b?"About one bottle per guest is typical.":"About one cup per guest is typical.";$("cupsMsg").textContent=b?"Please enter how many bottles.":"Please enter how many cups.";$("q-staff").hidden=b;};
+$("setup").innerHTML=SETUP.map(([k,q,o,h])=>`<div class="q fld" data-f="${k}" id="q-${k}"><span class="lg req">${esc(q)}</span><div class="chips">${chips(k,o)}</div>${h?`<div class="hint">${esc(h)}</div>`:""}<div class="msg">Please choose one.</div></div>`).join("");
+applyService();
+
+const t12=v=>{if(!v)return"";const [h,m]=v.split(":").map(Number);return (h%12||12)+(m?":"+pad(m):"")+(h<12?" am":" pm")};
+const fmtD=(v,o={weekday:"short",month:"short",day:"numeric",year:"numeric"})=>v?new Date(v+"T12:00").toLocaleDateString("en-US",o):"";
+// Package: the classic(s) for the cart + 1 specialty flavor. A flavor counts once across matcha and latte
+// (Salted Maple Matcha + Salted Maple Latte = 1 flavor). Each other flavor is one add-on.
+const flavor=n=>n.replace(/ (Matcha|Latte)$/,"");
+const split=()=>{let first=null;return S.drinks.map(i=>{const d=DRINKS[i];if(d[1]==="b")return [d[0],null];if(d[1]==="c")return [d[0],true];const f=flavor(d[0]);if(first===null)first=f;return [d[0],f===first]})};
+const addOns=sp=>new Set(sp.filter(x=>x[1]===false).map(x=>flavor(x[0]))).size;
+
+const slip=()=>{const r=(k,v)=>`<div class="row"><dt>${k}</dt><dd class="${v?"":"empty"}">${v||"—"}</dd></div>`;const sp=split(),adds=addOns(sp);
+  const type=S.type==="Other"?((S.other||"").trim()||"Other"):S.type;
+  const svc=S.start&&S.end?`${t12(S.start)} to ${t12(S.end)}`:"";
+  const setup=bottled()?"We set up before and tear down after":S.early==="Yes, earlier"?(S.ready?`Ready by ${t12(S.ready)} (early)`:"Early setup"):S.early?"Standard, 30 to 60 min before":"";
+  const drinks=sp.length?`<ul>${sp.map(([n,inc])=>`<li><span>${esc(n)}</span>${inc===null?"":`<span class="tag ${inc?"":"add"}">${inc?"incl.":"add-on"}</span>`}</li>`).join("")}</ul>`:"";
+  const extras=[S.power&&"Power: "+S.power,S.where,S.staff==="Yes, if possible"&&!bottled()&&"Female staff if possible",S.stickers==="Yes"&&"Custom stickers"].filter(Boolean).join(" · ");
+  $("slip").innerHTML=r("Event",esc(type||""))+r("Date",fmtD(S.date))+r("Service",esc(S.service||""))+r("Hours",svc)+r("Setup",esc(setup))+r("Drinks",drinks)+r(bottled()?"Bottles":"Cups",S.cups?esc(S.cups):"")+r("Where",esc([S.city,S.zip].filter(Boolean).join(" ")))+r("Details",esc(extras))+r("Name",esc(S.name||""));
+  $("tot").textContent=(sp.length?`${sp.length} drink${sp.length>1?"s":""}${bottled()?"":adds?`, ${adds} add-on flavor${adds>1?"s":""}`:", all in the package"}. `:"")+"Pricing comes with your quote.";
+  $("pkgCount").innerHTML=sp.length?`<b>${sp.length}</b> picked${adds?`, <b>${adds}</b> add-on flavor${adds>1?"s":""}`:""}`:"";
+  $("slipCount").textContent=sp.length||"";
+  $("barInfo").textContent=[type,fmtD(S.date,{month:"short",day:"numeric"}),sp.length?sp.length+(sp.length>1?" drinks":" drink"):""].filter(Boolean).join(" · ");};
+
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+const draw=()=>{const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  $("mon").textContent=view.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  $("prev").disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
+  let h=["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(first);
+  for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),s={r:"r",c:"c"}[STATUS[k]]||"",off=k<minDate||s==="c";
+    const lab=fmtD(k,{weekday:"long",month:"long",day:"numeric"})+(s==="c"?", booked":s==="r"?", requested but open":k<minDate?", unavailable":", open");
+    h+=`<button type="button" class="d ${s} ${k===S.date?"sel":""}" data-k="${k}" aria-label="${lab}" aria-pressed="${k===S.date}" ${off?"disabled":""}>${d}</button>`}
+  $("days").innerHTML=h;
+  $("picked").textContent=S.date?fmtD(S.date,{weekday:"long",month:"long",day:"numeric"})+(STATUS[S.date]==="r"?". Someone else asked about this day too, but it's still open.":""):"";};
+const clear=k=>{const f=document.querySelector(`[data-f="${k}"]`);if(f)f.classList.remove("bad")};
+$("days").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b||b.disabled)return;S.date=b.dataset.k;clear("date");draw();slip()});
+$("prev").addEventListener("click",()=>{view.setMonth(view.getMonth()-1);draw()});
+$("next").addEventListener("click",()=>{view.setMonth(view.getMonth()+1);draw()});
+
+$("form").addEventListener("input",e=>{const el=e.target;
+  if(el.type==="checkbox"&&el.dataset.k)S[el.dataset.k]=el.checked?"yes":"";
+  else if(el.dataset.k)S[el.dataset.k]=el.value;
+  else if(el.name==="drink"){const i=+el.value;S.drinks=S.drinks.filter(x=>x!==i);if(el.checked)S.drinks.push(i)} // keep the order people picked in
+  else if(el.type==="radio")S[el.name]=el.value;
+  if(el.name==="type")$("otherBox").hidden=el.value!=="Other";
+  if(el.name==="service")applyService();
+  if(el.name==="early")$("readyBox").hidden=el.value!=="Yes, earlier";
+  if(el.name==="stickers")$("stickerBox").hidden=el.value!=="Yes";
+  const f=el.closest(".fld")?.dataset.f;if(f)clear(f);slip()});
+const bump=n=>{const v=Math.max(1,(+S.cups||0)+n);$("cups").value=S.cups=String(v);clear("cups");slip()};
+$("minus").addEventListener("click",()=>bump(-25));$("plus").addEventListener("click",()=>bump(25));
+
+const checks=[
+ ()=>{const b=[];if(!S.type)b.push("type");if(S.type==="Other"&&!(S.other||"").trim())b.push("other");return b},
+ ()=>S.date?[]:["date"],
+ ()=>S.service?[]:["service"],
+ ()=>{const b=[];if(!S.start)b.push("start");if(!S.end||(S.start&&S.end<=S.start))b.push("end");if(!bottled()){if(!S.early)b.push("early");if(S.early==="Yes, earlier"&&(!S.ready||(S.start&&S.ready>=S.start)))b.push("ready")}return b},
+ ()=>S.drinks.length?[]:["drinks"],
+ ()=>{const b=[];if(![S.street,S.city,S.zip].every(v=>(v||"").trim()))b.push("addr");if(!(+S.cups>0))b.push("cups");return b},
+ ()=>SETUP.map(([k])=>k).filter(k=>!S[k]&&!(k==="staff"&&bottled())),
+ ()=>{const b=[];if(!(S.name||"").trim())b.push("name");if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email||""))b.push("email");if(!(S.phone||"").trim())b.push("phone");return b}];
+const show=(n,scroll=true)=>{step=n;maxStep=Math.max(maxStep,n);
+  document.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.step!==n);
+  document.querySelectorAll("#steps li").forEach((li,i)=>{li.className=i===n?"on":i<=maxStep?"past":"";li.querySelector("button").disabled=i>maxStep});
+  $("stepNum").textContent=`Step ${n+1} of ${STEPS.length}`;$("stepName").textContent=STEPS[n];
+  $("back").disabled=n===0;$("go").textContent=n===LAST?"Send request":"Next";
+  $("wrap").classList.toggle("last",n===LAST);
+  if(scroll)$("form").scrollIntoView({block:"start"});};
+$("steps").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)show(+b.dataset.go)});
+$("back").addEventListener("click",()=>show(step-1));
+$("form").addEventListener("submit",e=>{e.preventDefault();const bad=checks[step]();
+  bad.forEach(k=>document.querySelector(`[data-f="${k}"]`)?.classList.add("bad"));
+  if(bad.length){const f=document.querySelector(`[data-f="${bad[0]}"]`);f.scrollIntoView({block:"center"});f.querySelector("input,select,textarea")?.focus({preventScroll:true});return}
+  if(step<LAST)return show(step+1);
+  send();});
+const finish=()=>{$("doneName").textContent=S.name.trim().split(/\s+/)[0];$("doneEmail").textContent=S.email;
+  $("form").hidden=true;$("done").hidden=false;$("done").scrollIntoView({block:"start"});};
+const sendErr=t=>{$("sendMsg").textContent=t;$("sendMsg").style.display="block"};
+const send=async()=>{$("sendMsg").style.display="none";
+  if(!SCRIPT_URL){$("demoNote").hidden=false;return finish()}
+  const keys=["type","other","date","service","start","end","early","ready","cups","street","city","zip","power","where","staff","stickers","name","email","phone","ig","notes","heard","website"];
+  const body={drinks:S.drinks.map(i=>DRINKS[i][0])};keys.forEach(k=>body[k]=S[k]||"");
+  const go=$("go");go.disabled=true;go.textContent="Sending…";
+  try{const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+    const out=await res.json();
+    if(out.ok)finish();else sendErr(out.error||"Something went wrong. Please try again.");}
+  catch(err){sendErr("We couldn't send your request. Check your connection and try again, or email us at yallaamatcha@gmail.com.")}
+  finally{go.disabled=false;go.textContent="Send request"}};
+$("again").addEventListener("click",()=>{$("done").hidden=true;$("form").hidden=false});
+
+const sheet=on=>{$("side").classList.toggle("open",on);$("scrim").classList.toggle("on",on);document.body.classList.toggle("sheet",on);$("slipBtn").setAttribute("aria-expanded",on);if(on)$("slipClose").focus();else $("slipBtn").focus()};
+$("slipBtn").addEventListener("click",()=>sheet(true));$("slipClose").addEventListener("click",()=>sheet(false));$("scrim").addEventListener("click",()=>sheet(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("side").classList.contains("open"))sheet(false)});
+draw();slip();show(0,false);
+if(SCRIPT_URL)fetch(SCRIPT_URL+"?action=dates").then(r=>r.json()).then(o=>{if(o&&o.ok&&o.dates){STATUS=o.dates;draw()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
