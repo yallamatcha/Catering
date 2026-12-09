@@ -98,7 +98,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,.chip input:focus-v
 .d:hover:not(:disabled){background:var(--pink)}
 .d:disabled{color:#cbbfc5;cursor:default}
 .d.r{background:var(--req);color:var(--reqInk);font-weight:600}
-.d.c,.d.c:disabled{background:var(--green);color:#fff;font-weight:600}
+.d.c,.d.c:disabled,.sw-c{background:repeating-linear-gradient(135deg,#e6dfe3 0 4px,#f6f2f4 4px 9px);color:#9b8f95;text-decoration:line-through;text-decoration-thickness:1.5px}
 .d.sel{background:var(--pinkInk);color:#fff;font-weight:700}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--soft)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
@@ -184,12 +184,12 @@ body.sheet{overflow:hidden}}
 
   <fieldset class="pane" data-step="1" hidden>
     <h1>When is your event?</h1>
-    <p class="lead" id="calNote">Please book at least 7 days ahead.</p>
+    <p class="lead" id="calNote">Please book at least 2 days ahead.</p>
     <div class="fld" data-f="date">
       <div class="cal">
         <div class="cal-h"><button class="nav" type="button" id="prev" aria-label="Previous month">‹</button><strong id="mon"></strong><button class="nav" type="button" id="next" aria-label="Next month">›</button></div>
         <div class="days" id="days"></div>
-        <div class="key"><span><i style="background:var(--green)"></i>Booked</span><span><i style="background:var(--req)"></i>Requested, still open</span><span><i style="background:var(--pinkInk)"></i>Your pick</span></div>
+        <div class="key"><span><i class="sw-c" style="box-shadow:inset 0 0 0 1px #d9cfd4"></i>Booked</span><span><i style="background:var(--req)"></i>Requested, still open</span><span><i style="background:var(--pinkInk)"></i>Your pick</span></div>
       </div>
       <div class="picked" id="picked"></div>
       <div class="msg">Please pick a date.</div>
@@ -295,9 +295,9 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=new Date();today.setHours(0,0,0,0);
 const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return ymd(d)};
-const MIN_LEAD=7,minDate=plus(MIN_LEAD);
+const MIN_LEAD=2,minDate=plus(MIN_LEAD);
 let STATUS={};
-if(!SCRIPT_URL){[9,16,24,37,44].forEach(n=>STATUS[plus(n)]="c");[8,14,23,30,51].forEach(n=>STATUS[plus(n)]="r");$("calNote").textContent="Please book at least 7 days ahead. (Sample dates for this preview.)"}
+if(!SCRIPT_URL){[9,16,24,37,44].forEach(n=>STATUS[plus(n)]="c");[8,14,23,30,51].forEach(n=>STATUS[plus(n)]="r");$("calNote").textContent="Please book at least 2 days ahead. (Sample dates for this preview.)"}
 const TYPES=["Wedding","Engagement","Bridal shower","Baby shower","Birthday","Corporate","Pop-up / market","School event","Other"];
 const M="#86b04f",MILK="#f6efe4",ESP="#6e4329";
 // [name, "c" classic / "s" specialty / "b" bottle, layers bottom to top, whipped-top topping color, menu, photo file]
@@ -370,8 +370,8 @@ const draw=()=>{const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,
   $("mon").textContent=view.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   $("prev").disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
   let h=["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="dow">${d}</div>`).join("")+"<div></div>".repeat(first);
-  for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),s={r:"r",c:"c"}[STATUS[k]]||"",off=k<minDate||s==="c";
-    const lab=fmtD(k,{weekday:"long",month:"long",day:"numeric"})+(s==="c"?", booked":s==="r"?", requested but open":k<minDate?", unavailable":", open");
+  for(let d=1;d<=n;d++){const k=y+"-"+pad(m+1)+"-"+pad(d),soon=k<minDate,s=soon?"":{r:"r",c:"c"}[STATUS[k]]||"",off=soon||s==="c";
+    const lab=fmtD(k,{weekday:"long",month:"long",day:"numeric"})+(s==="c"?", booked":s==="r"?", requested but open":soon?", unavailable":", open");
     h+=`<button type="button" class="d ${s} ${k===S.date?"sel":""}" data-k="${k}" aria-label="${lab}" aria-pressed="${k===S.date}" ${off?"disabled":""}>${d}</button>`}
   $("days").innerHTML=h;
   $("picked").textContent=S.date?fmtD(S.date,{weekday:"long",month:"long",day:"numeric"})+(STATUS[S.date]==="r"?". Someone else asked about this day too, but it's still open.":""):"";};
